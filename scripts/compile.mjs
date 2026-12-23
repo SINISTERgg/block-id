@@ -108,6 +108,7 @@ async function main() {
     sources,
     settings: {
       optimizer: { enabled: true, runs: 200 },
+      viaIR: true,
       // "paris" avoids the PUSH0 opcode which Polygon Amoy does not support
       evmVersion: "paris",
       outputSelection: {

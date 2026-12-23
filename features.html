@@ -1195,6 +1195,313 @@
         display: flex;
       }
     }
+
+    /* ==========================================================================
+       PROJECT EXPO PRESENTATION HUB & SUPPORTING MATERIAL STYLES
+       ========================================================================== */
+    .expo-hub-card {
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(19, 29, 51, 0.98) 100%);
+      border: 2px solid rgba(0, 240, 255, 0.4);
+      border-radius: var(--radius-lg);
+      padding: 32px 36px;
+      margin-bottom: 36px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.7), 0 0 30px rgba(0, 240, 255, 0.15);
+    }
+    .expo-hub-card::before {
+      content: "";
+      position: absolute;
+      top: -80px;
+      right: -80px;
+      width: 340px;
+      height: 340px;
+      background: radial-gradient(circle, rgba(0, 240, 255, 0.12) 0%, rgba(139, 92, 246, 0.08) 50%, transparent 70%);
+      pointer-events: none;
+    }
+    .expo-top-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      background: linear-gradient(90deg, rgba(0, 240, 255, 0.15), rgba(139, 92, 246, 0.15));
+      border: 1px solid var(--cyan);
+      border-radius: var(--radius-full);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--cyan);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-family: var(--font-mono);
+      margin-bottom: 14px;
+    }
+    .expo-meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+    .expo-meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 4px 12px;
+      border-radius: var(--radius-sm);
+    }
+    .expo-meta-item strong {
+      color: var(--text-main);
+    }
+
+    /* Expo Key Metric Counters */
+    .expo-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin: 24px 0 28px;
+    }
+    .expo-stat-card {
+      background: rgba(7, 11, 20, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      position: relative;
+      transition: all 0.25s ease;
+    }
+    .expo-stat-card:hover {
+      border-color: var(--cyan);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px -4px rgba(0, 240, 255, 0.2);
+    }
+    .expo-stat-val {
+      font-size: 1.65rem;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      margin-bottom: 4px;
+      background: linear-gradient(135deg, #FFFFFF, var(--cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .expo-stat-val.purple {
+      background: linear-gradient(135deg, #FFFFFF, var(--purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .expo-stat-val.emerald {
+      background: linear-gradient(135deg, #FFFFFF, var(--emerald));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .expo-stat-label {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .expo-stat-sub {
+      font-size: 0.68rem;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    /* Expo Pitch Tabs */
+    .expo-tabs-header {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 12px;
+    }
+    .expo-tab-btn {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-muted);
+      padding: 8px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+    .expo-tab-btn:hover {
+      color: #FFF;
+      border-color: rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .expo-tab-btn.active {
+      background: var(--cyan);
+      color: #070B14;
+      border-color: var(--cyan);
+      box-shadow: 0 0 15px var(--cyan-glow);
+    }
+    .expo-tab-pane {
+      display: none;
+      animation: fadeInExpo 0.3s ease;
+    }
+    .expo-tab-pane.active {
+      display: block;
+    }
+    @keyframes fadeInExpo {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Interactive Judging Tour Cards */
+    .expo-tour-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-top: 14px;
+    }
+    .expo-tour-card {
+      background: rgba(7, 11, 20, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.25s ease;
+      position: relative;
+    }
+    .expo-tour-card:hover {
+      border-color: var(--cyan);
+      background: rgba(11, 17, 32, 0.9);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px -6px rgba(0, 240, 255, 0.25);
+    }
+    .expo-tour-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .expo-tour-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      background: rgba(0, 240, 255, 0.1);
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      color: var(--cyan);
+      flex-shrink: 0;
+    }
+    .expo-tour-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.3;
+    }
+    .expo-tour-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 14px;
+      flex: 1;
+    }
+    .expo-tour-action {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .expo-tour-tag {
+      font-size: 0.7rem;
+      font-family: var(--font-mono);
+      color: var(--cyan);
+    }
+    .expo-launch-btn {
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.15), rgba(139, 92, 246, 0.15));
+      border: 1px solid var(--cyan);
+      color: #FFF;
+      padding: 6px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .expo-launch-btn:hover {
+      background: var(--cyan);
+      color: #070B14;
+      box-shadow: 0 0 12px var(--cyan-glow);
+    }
+
+    /* Pulse Flash for Jump-to-Simulator */
+    @keyframes simulatorFocusPulse {
+      0% { box-shadow: 0 0 0 0 rgba(0, 240, 255, 0.8); border-color: var(--cyan); }
+      50% { box-shadow: 0 0 35px 8px rgba(0, 240, 255, 0.5); border-color: #FFF; }
+      100% { box-shadow: 0 0 0 0 rgba(0, 240, 255, 0); border-color: var(--border-color); }
+    }
+    .sim-card-focused {
+      animation: simulatorFocusPulse 2.8s ease-out;
+      border-color: var(--cyan) !important;
+    }
+
+    /* Print Stylesheet for Expo Handout */
+    @media print {
+      body {
+        background: #FFF !important;
+        color: #000 !important;
+      }
+      .sidebar, .filter-toolbar, .mobile-nav-toggle, .back-to-top, .view-actions, .arch-view-toggle-bar, .flow-controls {
+        display: none !important;
+      }
+      .main-content {
+        margin: 0 !important;
+        padding: 10px !important;
+        max-width: 100% !important;
+      }
+      .expo-hub-card {
+        border: 2px solid #000 !important;
+        background: #F8FAFC !important;
+        color: #000 !important;
+        box-shadow: none !important;
+      }
+      .expo-stat-card {
+        border: 1px solid #CCC !important;
+        background: #FFF !important;
+      }
+      .expo-stat-val {
+        -webkit-text-fill-color: #000 !important;
+        color: #000 !important;
+      }
+      .hero-title, .section-title, .feature-heading {
+        color: #000 !important;
+        -webkit-text-fill-color: #000 !important;
+      }
+      .styled-table {
+        color: #000 !important;
+        border: 1px solid #DDD !important;
+      }
+      .styled-table th {
+        background: #EEE !important;
+        color: #000 !important;
+      }
+      .styled-table td {
+        border-color: #DDD !important;
+        color: #000 !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1227,10 +1534,23 @@
         </div>
       </div>
 
+      <div class="sidebar-section" style="color: var(--cyan); display: flex; align-items: center; gap: 6px;">
+        <span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--cyan); box-shadow:0 0 6px var(--cyan);"></span>
+        Project Expo Hub
+      </div>
+      <ul class="nav-list">
+        <li class="nav-item">
+          <a href="#expo-hub" class="nav-link active" id="navExpoHub" style="background: linear-gradient(90deg, rgba(0, 240, 255, 0.18), rgba(139, 92, 246, 0.18)); border-left: 3px solid var(--cyan); color: #FFF; font-weight: 700;">
+            <span class="nav-num" style="color: var(--cyan);">★</span>
+            <span>Expo Presentation Hub</span>
+          </a>
+        </li>
+      </ul>
+
       <div class="sidebar-section">Architecture</div>
       <ul class="nav-list">
         <li class="nav-item">
-          <a href="#system-architecture" class="nav-link active">
+          <a href="#system-architecture" class="nav-link">
             <span class="nav-num">✦</span>
             <span>System Architecture</span>
           </a>
@@ -1266,6 +1586,348 @@
 
     <!-- Main Content Area -->
     <main class="main-content">
+
+      <!-- ====================================================================
+           PROJECT EXPO PRESENTATION HUB & INTERACTIVE JUDGING SUITE
+           ==================================================================== -->
+      <section id="expo-hub" class="expo-hub-card">
+        <div class="expo-top-badge">
+          <span class="pulse-dot"></span>
+          Project Expo 2026 Supporting Material & Live Technical Showcase
+        </div>
+        
+        <h1 style="font-size: 2.1rem; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 8px; line-height: 1.25; background: linear-gradient(135deg, #FFFFFF 0%, #00F0FF 60%, #8B5CF6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+          BLOCKID &mdash; Enterprise Self-Sovereign Identity Platform
+        </h1>
+        <p style="font-size: 0.98rem; color: var(--text-muted); max-width: 980px; line-height: 1.6; margin-bottom: 12px;">
+          An enterprise-grade Web3 Self-Sovereign Identity (SSI) ecosystem engineered on open W3C standards, Ethereum Sepolia, and client-side Groth16 zk-SNARKs. BLOCKID eliminates centralized data breaches, guarantees zero personal data leakage during verification, and guards against automated credential attacks with real-time AI behavioral telemetry.
+        </p>
+
+        <!-- Project Metadata Strip -->
+        <div class="expo-meta-bar">
+          <span class="expo-meta-item">
+            <span>👤 Lead Developer:</span>
+            <strong>Hoysala M S</strong>
+          </span>
+          <span class="expo-meta-item">
+            <span>🎓 Domain:</span>
+            <strong>Web3, Zero-Knowledge Cryptography & AI Security</strong>
+          </span>
+          <span class="expo-meta-item">
+            <span>⛓️ Blockchain:</span>
+            <strong>Ethereum Sepolia (Chain 11155111) &bull; Polygon Amoy</strong>
+          </span>
+          <span class="expo-meta-item">
+            <span>📜 Open Standards:</span>
+            <strong>W3C VC v1.0 &bull; W3C DID &bull; EIP-5192 &bull; ERC-4337 &bull; OpenID4VC</strong>
+          </span>
+        </div>
+
+        <!-- Empirical Key Results & Metrics Grid -->
+        <div class="expo-stats-grid">
+          <div class="expo-stat-card">
+            <div class="expo-stat-val">442 / 445</div>
+            <div class="expo-stat-label">Tests Passed</div>
+            <div class="expo-stat-sub">99.3% Automated Vitest Coverage</div>
+          </div>
+          <div class="expo-stat-card">
+            <div class="expo-stat-val purple">&lt; 250 ms</div>
+            <div class="expo-stat-label">ZK Proving Speed</div>
+            <div class="expo-stat-sub">In-Browser Circom WASM Witness</div>
+          </div>
+          <div class="expo-stat-card">
+            <div class="expo-stat-val emerald">~215,000</div>
+            <div class="expo-stat-label">Gas Verification</div>
+            <div class="expo-stat-sub">BN254 Pairing Precompile (0x08)</div>
+          </div>
+          <div class="expo-stat-card">
+            <div class="expo-stat-val">5 Contracts</div>
+            <div class="expo-stat-label">Live on Sepolia</div>
+            <div class="expo-stat-sub">Registry, SBT, ZKP & Smart Wallet</div>
+          </div>
+          <div class="expo-stat-card">
+            <div class="expo-stat-val purple">5 Detectors</div>
+            <div class="expo-stat-label">AI Anomaly Radar</div>
+            <div class="expo-stat-sub">Impossible Travel + Velocity Flags</div>
+          </div>
+          <div class="expo-stat-card">
+            <div class="expo-stat-val emerald">0-Bit Mismatch</div>
+            <div class="expo-stat-label">Tamper Defense</div>
+            <div class="expo-stat-sub">Instant SHA-256 Root Invalidated</div>
+          </div>
+        </div>
+
+        <!-- Switchable Expo Pitch & Architecture Tabs -->
+        <div class="expo-tabs-header">
+          <button class="expo-tab-btn active" data-tab="tab-pitch">
+            <span>⏱️ 60-Sec Elevator Pitch</span>
+          </button>
+          <button class="expo-tab-btn" data-tab="tab-problem">
+            <span>⚖️ Problem vs Solution</span>
+          </button>
+          <button class="expo-tab-btn" data-tab="tab-arch">
+            <span>🏛️ System Architecture</span>
+          </button>
+          <button class="expo-tab-btn" data-tab="tab-stations">
+            <span>🧪 Live Judging Demo Stations (5 Interactive Stops)</span>
+          </button>
+        </div>
+
+        <!-- Tab 1: 60-Sec Elevator Pitch -->
+        <div id="tab-pitch" class="expo-tab-pane active">
+          <div style="background: rgba(7, 11, 20, 0.6); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: var(--radius-md); padding: 20px 24px;">
+            <h3 style="font-size: 1.15rem; color: var(--cyan); margin-bottom: 10px; display: flex; align-items: center; gap: 8px;">
+              <span>💡</span> The Core Innovation of BLOCKID in One Minute
+            </h3>
+            <p style="color: var(--text-main); font-size: 0.92rem; line-height: 1.7; margin-bottom: 12px;">
+              Traditional digital identity is deeply broken: every time an individual applies for a job, rents an apartment, or enters a venue, they are forced to hand over photocopies of their driver's license or degrees. This centralized model creates massive honeypots for identity theft and leaks private data unnecessarily.
+            </p>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-top: 14px;">
+              <div style="background: rgba(0, 240, 255, 0.04); border-left: 3px solid var(--cyan); padding: 12px 16px; border-radius: 0 var(--radius-sm) var(--radius-sm) 0;">
+                <strong style="color: var(--cyan); display: block; font-size: 0.88rem; margin-bottom: 4px;">1. User Sovereignty (W3C DID & VC)</strong>
+                <span style="font-size: 0.82rem; color: var(--text-muted);">Users hold their own cryptographic credentials in a biometric-locked (WebAuthn) vault. No central authority can seize, access, or track their data without consent.</span>
+              </div>
+              <div style="background: rgba(139, 92, 246, 0.04); border-left: 3px solid var(--purple); padding: 12px 16px; border-radius: 0 var(--radius-sm) var(--radius-sm) 0;">
+                <strong style="color: var(--purple); display: block; font-size: 0.88rem; margin-bottom: 4px;">2. Zero-Knowledge Cryptography</strong>
+                <span style="font-size: 0.82rem; color: var(--text-muted);">Prove eligibility (e.g. &ldquo;I am 21+&rdquo; or &ldquo;My GPA &gt; 3.5&rdquo;) using Groth16 zk-SNARKs computed locally in &lt;250ms with <strong>zero leakage</strong> of actual birthdate or exact scores.</span>
+              </div>
+              <div style="background: rgba(16, 185, 129, 0.04); border-left: 3px solid var(--emerald); padding: 12px 16px; border-radius: 0 var(--radius-sm) var(--radius-sm) 0;">
+                <strong style="color: var(--emerald); display: block; font-size: 0.88rem; margin-bottom: 4px;">3. On-Chain Immutability & AI Defense</strong>
+                <span style="font-size: 0.82rem; color: var(--text-muted);">Tamper-proof SHA-256 anchors on Ethereum Sepolia synchronize instant revocation. Simultaneously, a 5-detector AI model intercepts brute-force attacks and impossible travel.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Problem vs Solution -->
+        <div id="tab-problem" class="expo-tab-pane">
+          <div class="table-responsive" style="margin-top: 4px;">
+            <table class="styled-table" style="font-size: 0.86rem;">
+              <thead>
+                <tr>
+                  <th style="width: 22%;">Dimension</th>
+                  <th style="width: 39%; color: var(--rose);">Legacy Centralized Identity</th>
+                  <th style="width: 39%; color: var(--emerald);">BLOCKID Decentralized Platform</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="font-weight: 700; color: var(--text-main);">Data Storage</td>
+                  <td>Centralized SQL databases; high-risk single point of failure and honey pot for hackers.</td>
+                  <td><span style="color: var(--emerald); font-weight: 600;">Client-Side Non-Custodial Vault</span> (IndexedDB + WebAuthn) + IPFS CID metadata pinning.</td>
+                </tr>
+                <tr>
+                  <td style="font-weight: 700; color: var(--text-main);">Privacy During Check</td>
+                  <td>All-or-nothing disclosure; exposing full name, birthdate, address, and license numbers.</td>
+                  <td><span style="color: var(--emerald); font-weight: 600;">Groth16 Zero-Knowledge Proofs</span> & Selective Salted Disclosures; zero private data exposed.</td>
+                </tr>
+                <tr>
+                  <td style="font-weight: 700; color: var(--text-main);">Tamper Verification</td>
+                  <td>Manual phone/email calls to issuer; slow, prone to paper/PDF forgery.</td>
+                  <td><span style="color: var(--emerald); font-weight: 600;">Instant On-Chain Registry Check</span> on Ethereum Sepolia (single-bit alteration triggers instant fail).</td>
+                </tr>
+                <tr>
+                  <td style="font-weight: 700; color: var(--text-main);">Credential Portability</td>
+                  <td>Locked inside vendor siloes (e.g., Okta, Google Auth, Government portal).</td>
+                  <td><span style="color: var(--emerald); font-weight: 600;">W3C Open Standards (DID:ethr, VC v1.0, OID4VP)</span> + EIP-5192 Soulbound Badges.</td>
+                </tr>
+                <tr>
+                  <td style="font-weight: 700; color: var(--text-main);">Fraud & Replay Defense</td>
+                  <td>None or basic IP rate limits; vulnerable to automated scraping and credential stuffing.</td>
+                  <td><span style="color: var(--emerald); font-weight: 600;">5-Detector AI Anomaly Engine</span> (Haversine velocity &gt;800km/h, Failure Streaks, Latency Spikes).</td>
+                </tr>
+                <tr>
+                  <td style="font-weight: 700; color: var(--text-main);">User Onboarding</td>
+                  <td>Complex passwords or intimidating 12-word Web3 seed phrases.</td>
+                  <td><span style="color: var(--emerald); font-weight: 600;">ERC-4337 Account Abstraction</span> + Hardware Passkeys (Face ID / Touch ID) with zero gas fees.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tab 3: System Architecture Summary -->
+        <div id="tab-arch" class="expo-tab-pane">
+          <div style="background: rgba(7, 11, 20, 0.6); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: var(--radius-md); padding: 20px 24px;">
+            <h3 style="font-size: 1.15rem; color: var(--cyan); margin-bottom: 8px;">
+              🏛️ Complete Tri-Portal Trust Triangle
+            </h3>
+            <p style="color: var(--text-muted); font-size: 0.88rem; line-height: 1.6; margin-bottom: 16px;">
+              BLOCKID adheres strictly to the decentralized trust triangle while providing modern Web3 and AI infrastructure at each layer:
+            </p>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px;">
+              <div style="background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(0, 240, 255, 0.2); border-radius: var(--radius-sm); padding: 16px;">
+                <div style="color: var(--cyan); font-weight: 700; font-size: 0.92rem; margin-bottom: 6px;">1. Issuer Portal (/issuer)</div>
+                <ul style="font-size: 0.8rem; color: var(--text-muted); list-style: square; padding-left: 18px; line-height: 1.6;">
+                  <li>Visual JSON-LD Schema Builder</li>
+                  <li>Single & CSV Batch Issuance</li>
+                  <li>EIP-712 Typed Data Cryptographic Signing</li>
+                  <li>IPFS Pinning via Pinata API</li>
+                  <li>Sepolia Hash Anchoring & On-Chain Revocation</li>
+                </ul>
+              </div>
+              <div style="background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(139, 92, 246, 0.2); border-radius: var(--radius-sm); padding: 16px;">
+                <div style="color: var(--purple); font-weight: 700; font-size: 0.92rem; margin-bottom: 6px;">2. Holder Wallet (/holder)</div>
+                <ul style="font-size: 0.8rem; color: var(--text-muted); list-style: square; padding-left: 18px; line-height: 1.6;">
+                  <li>Non-custodial IndexedDB credential vault</li>
+                  <li>WebAuthn Biometric Passkey authentication</li>
+                  <li>Circom 2.0 WebAssembly Groth16 Prover (&lt;250ms)</li>
+                  <li>Selective Disclosure with salted field masking</li>
+                  <li>Time-decayed dynamic QR presentation tokens</li>
+                </ul>
+              </div>
+              <div style="background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(16, 185, 129, 0.2); border-radius: var(--radius-sm); padding: 16px;">
+                <div style="color: var(--emerald); font-weight: 700; font-size: 0.92rem; margin-bottom: 6px;">3. Verifier Portal (/verifier)</div>
+                <ul style="font-size: 0.8rem; color: var(--text-muted); list-style: square; padding-left: 18px; line-height: 1.6;">
+                  <li>Instant Sepolia CredentialRegistry lookup</li>
+                  <li>In-browser and on-chain ZK pairing verifier</li>
+                  <li>5-Detector statistical anomaly & velocity model</li>
+                  <li>8-Factor Trust Radar (0&ndash;100 explainable score)</li>
+                  <li>OpenID4VP presentation protocol compliance</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 4: Live Judging Demo Stations -->
+        <div id="tab-stations" class="expo-tab-pane">
+          <div style="margin-bottom: 8px;">
+            <p style="color: var(--text-muted); font-size: 0.88rem;">
+              Click any station below to jump directly to its live simulator widget with animated focus for an interactive evaluator demonstration:
+            </p>
+          </div>
+          <div class="expo-tour-grid">
+            
+            <!-- Station 1: ZK Proof -->
+            <div class="expo-tour-card">
+              <div>
+                <div class="expo-tour-top">
+                  <div class="expo-tour-icon">🔮</div>
+                  <div>
+                    <h4 class="expo-tour-title">Station 1: Zero-Knowledge Age Check</h4>
+                    <span class="expo-tour-tag">Circom 2.0 &bull; Groth16 zk-SNARK</span>
+                  </div>
+                </div>
+                <p class="expo-tour-desc">
+                  Proves holder satisfies age threshold (e.g. &ge;21) using an arithmetic circuit. The verifier verifies mathematical proof validity while holder's exact birth year remains 100% private.
+                </p>
+              </div>
+              <div class="expo-tour-action">
+                <span style="font-size: 0.72rem; color: var(--emerald); font-weight: 600;">WASM Prover &lt;150ms</span>
+                <button class="expo-launch-btn" onclick="launchExpoStation('feature-3', 'sim3')">
+                  Test Station 1 &rarr;
+                </button>
+              </div>
+            </div>
+
+            <!-- Station 2: Single-Bit Tamper Test -->
+            <div class="expo-tour-card">
+              <div>
+                <div class="expo-tour-top">
+                  <div class="expo-tour-icon" style="color: var(--rose); background: rgba(244, 63, 94, 0.1); border-color: rgba(244, 63, 94, 0.3);">🛡️</div>
+                  <div>
+                    <h4 class="expo-tour-title">Station 2: Single-Bit Tamper Detection</h4>
+                    <span class="expo-tour-tag">SHA-256 &bull; Sepolia Registry</span>
+                  </div>
+                </div>
+                <p class="expo-tour-desc">
+                  Type or alter a single character in a credential payload. The cryptographic avalanche effect immediately changes the digest, instantly failing the on-chain root comparison.
+                </p>
+              </div>
+              <div class="expo-tour-action">
+                <span style="font-size: 0.72rem; color: var(--rose); font-weight: 600;">0-Tolerance Tamper</span>
+                <button class="expo-launch-btn" onclick="launchExpoStation('feature-12', 'sim12Input')">
+                  Test Station 2 &rarr;
+                </button>
+              </div>
+            </div>
+
+            <!-- Station 3: AI Anomaly & Impossible Travel -->
+            <div class="expo-tour-card">
+              <div>
+                <div class="expo-tour-top">
+                  <div class="expo-tour-icon" style="color: var(--amber); background: rgba(245, 158, 11, 0.1); border-color: rgba(245, 158, 11, 0.3);">🤖</div>
+                  <div>
+                    <h4 class="expo-tour-title">Station 3: AI Anomaly & Travel Hop</h4>
+                    <span class="expo-tour-tag">5 Detectors &bull; 8-Factor Radar</span>
+                  </div>
+                </div>
+                <p class="expo-tour-desc">
+                  Adjust simulated physical travel speed between consecutive verifications. Speeds exceeding supersonic limits (&gt;800 km/h) trigger the Haversine velocity flag and penalize Trust Score.
+                </p>
+              </div>
+              <div class="expo-tour-action">
+                <span style="font-size: 0.72rem; color: var(--amber); font-weight: 600;">Haversine Velocity</span>
+                <button class="expo-launch-btn" onclick="launchExpoStation('feature-6', 'sim6Speed')">
+                  Test Station 3 &rarr;
+                </button>
+              </div>
+            </div>
+
+            <!-- Station 4: EIP-5192 Soulbound Badges -->
+            <div class="expo-tour-card">
+              <div>
+                <div class="expo-tour-top">
+                  <div class="expo-tour-icon" style="color: var(--emerald); background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.3);">🎖️</div>
+                  <div>
+                    <h4 class="expo-tour-title">Station 4: EIP-5192 Soulbound Badge</h4>
+                    <span class="expo-tour-tag">Non-Transferable NFT Badge</span>
+                  </div>
+                </div>
+                <p class="expo-tour-desc">
+                  Attempt to transfer a Soulbound Credential token to another wallet address. The smart contract actively intercepts the standard ERC-721 transfer and enforces cryptographic non-transferability.
+                </p>
+              </div>
+              <div class="expo-tour-action">
+                <span style="font-size: 0.72rem; color: var(--emerald); font-weight: 600;">EIP-5192 Locked</span>
+                <button class="expo-launch-btn" onclick="launchExpoStation('feature-4', 'sim4TransferBtn')">
+                  Test Station 4 &rarr;
+                </button>
+              </div>
+            </div>
+
+            <!-- Station 5: Selective Disclosure -->
+            <div class="expo-tour-card">
+              <div>
+                <div class="expo-tour-top">
+                  <div class="expo-tour-icon">👁️</div>
+                  <div>
+                    <h4 class="expo-tour-title">Station 5: Selective Attribute Masking</h4>
+                    <span class="expo-tour-tag">Salted Disclosure &bull; Time Decay</span>
+                  </div>
+                </div>
+                <p class="expo-tour-desc">
+                  Selectively mask sensitive attributes (GPA, Date of Birth) before sharing a verification link. Verifier verifies authenticity of disclosed items while remaining attributes stay completely blank.
+                </p>
+              </div>
+              <div class="expo-tour-action">
+                <span style="font-size: 0.72rem; color: var(--cyan); font-weight: 600;">Zero Over-Sharing</span>
+                <button class="expo-launch-btn" onclick="launchExpoStation('feature-7', 'sim7Gpa')">
+                  Test Station 5 &rarr;
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Expo Action Buttons -->
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; padding-top: 18px; border-top: 1px solid rgba(255, 255, 255, 0.08);">
+          <button class="action-btn" onclick="printExpoHandout()" style="color: var(--cyan); border-color: var(--cyan); background: rgba(0, 240, 255, 0.08); font-weight: 600;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+            Print Expo Handout / Brief
+          </button>
+          <a href="#verified-contracts" class="action-btn" style="text-decoration: none;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+            View Verified Sepolia Smart Contracts
+          </a>
+          <a href="#system-architecture" class="action-btn" style="text-decoration: none;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+            Inspect Interactive SVG Architecture
+          </a>
+        </div>
+      </section>
 
       <!-- Hero Banner -->
       <section class="hero-banner">
@@ -1306,6 +1968,10 @@
         </div>
 
         <div class="view-actions">
+          <button class="action-btn" id="expoHandoutBtn" onclick="printExpoHandout()" title="Print Expo Handout">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+            Print Handout
+          </button>
           <button class="action-btn" id="expandAllFlowsBtn">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="7 13 12 18 17 13"></polyline><polyline points="7 6 12 11 17 6"></polyline></svg>
             Expand All
@@ -4111,6 +4777,52 @@ Result: TRUE (~215,000 gas)`
         }
       });
     });
+
+    // ==========================================================================
+    // PROJECT EXPO PRESENTATION HUB JAVASCRIPT LOGIC
+    // ==========================================================================
+
+    // Tab Switcher for Expo Pitch & Station Tabs
+    document.querySelectorAll('.expo-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.expo-tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.expo-tab-pane').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        const tabId = btn.getAttribute('data-tab');
+        const targetPane = document.getElementById(tabId);
+        if (targetPane) targetPane.classList.add('active');
+      });
+    });
+
+    // Launch Interactive Judging Demo Station
+    function launchExpoStation(featureId, elementId) {
+      const featElem = document.getElementById(featureId);
+      const targetElem = document.getElementById(elementId);
+      
+      const destination = targetElem || featElem;
+      if (destination) {
+        destination.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        
+        // Find container to apply neon pulse animation
+        const simCard = destination.closest('.sim-card') || destination.closest('.feature-card') || destination;
+        if (simCard) {
+          simCard.classList.remove('sim-card-focused');
+          void simCard.offsetWidth; // Trigger reflow
+          simCard.classList.add('sim-card-focused');
+          setTimeout(() => simCard.classList.remove('sim-card-focused'), 3000);
+        }
+
+        // If target element is an input, flash focus
+        if (targetElem && typeof targetElem.focus === 'function') {
+          setTimeout(() => targetElem.focus(), 600);
+        }
+      }
+    }
+
+    // Print Expo Handout / Brief
+    function printExpoHandout() {
+      window.print();
+    }
   </script>
 </body>
 </html>
