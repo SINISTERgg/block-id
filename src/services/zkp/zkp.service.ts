@@ -27,6 +27,11 @@
  *
  * ZKPVerifier.sol burns pubSignals[1] (nullifier) for on-chain replay protection.
  */
+import { Buffer } from "buffer";
+if (typeof globalThis.Buffer === "undefined") {
+  globalThis.Buffer = Buffer;
+}
+
 import {
   buildAgeVerifyInputs,
   buildAttributeRangeInputs,
@@ -35,6 +40,7 @@ import {
   fieldFromString,
   isExpectedSignalCount,
   isValidProofShape,
+  ISSUER_TREE_DEPTH,
   publicSignalCount,
   toVerifierCalldata,
   type AgeProofInput,
@@ -295,15 +301,107 @@ export async function verifyProofLocally(generated: GeneratedProof): Promise<boo
   return snarkjs.groth16.verify(vkey, generated.publicSignals, reverseCalldata(generated.proof));
 }
 
-/** Convert calldata-shaped proof back to snarkjs JSON shape for local verify. */
-function reverseCalldata(calldata: ZKPCalldata): Groth16ProofJson {
+/** Convert calldata-shaped proof back to snarkjs JSON shape for local verify / export. */
+export function calldataToSnarkjsProof(calldata: ZKPCalldata): Groth16ProofJson {
   return {
     pi_a: [calldata.a[0], calldata.a[1], "1"],
     pi_b: [
       [calldata.b[0][0], calldata.b[0][1]],
       [calldata.b[1][0], calldata.b[1][1]],
-      "1",
+      ["1", "0"] as unknown as string,
     ],
     pi_c: [calldata.c[0], calldata.c[1], "1"],
+    protocol: "groth16",
+    curve: "bn128",
+  };
+}
+
+/** Convert calldata-shaped proof back to snarkjs JSON shape for local verify. */
+function reverseCalldata(calldata: ZKPCalldata): Groth16ProofJson {
+  return calldataToSnarkjsProof(calldata);
+}
+
+/**
+ * Compute `holderCommitment = Poseidon(fieldFromString(secret))`
+ * matching the `Poseidon(1)` constraint in all three circuits.
+ */
+export async function computeHolderCommitment(secret: string): Promise<string> {
+  const { buildPoseidon } = await import("circomlibjs");
+  const poseidon = await buildPoseidon();
+  const secretField = fieldFromString(secret);
+  return BigInt(poseidon.F.toObject(poseidon([secretField]))).toString();
+}
+
+/**
+ * Build a Poseidon(2) Merkle membership proof of depth 20 for `issuerId`
+ * among `trustedIssuers`. Leaf hashes use `fieldFromString(id)` (keccak256 mod r).
+ */
+export async function buildIssuerMerkleProof(
+  issuerId: string,
+  trustedIssuers: string[]
+): Promise<{
+  leaf: string;
+  root: string;
+  pathElements: string[];
+  pathIndices: (0 | 1)[];
+}> {
+  const cleanIssuer = issuerId.trim();
+  if (!cleanIssuer) throw new Error("Issuer ID is required");
+
+  const uniqueIssuers = Array.from(
+    new Set(trustedIssuers.map((s) => s.trim()).filter(Boolean))
+  );
+  if (!uniqueIssuers.includes(cleanIssuer)) {
+    uniqueIssuers.unshift(cleanIssuer);
+  }
+
+  const targetIndex = uniqueIssuers.indexOf(cleanIssuer);
+  const { buildPoseidon } = await import("circomlibjs");
+  const poseidon = await buildPoseidon();
+  const F = poseidon.F;
+  const hash2 = (l: bigint, r: bigint): bigint => BigInt(F.toObject(poseidon([l, r])));
+
+  // Precompute zero hashes for empty subtrees at each level
+  const zeros: bigint[] = [0n];
+  for (let i = 0; i < ISSUER_TREE_DEPTH; i++) {
+    zeros.push(hash2(zeros[i], zeros[i]));
+  }
+
+  // Sparse Merkle tree up to depth 20
+  let levelMap = new Map<number, bigint>();
+  uniqueIssuers.forEach((id, idx) => {
+    levelMap.set(idx, fieldFromString(id));
+  });
+
+  const pathElements: string[] = [];
+  const pathIndices: (0 | 1)[] = [];
+  let idx = targetIndex;
+
+  for (let level = 0; level < ISSUER_TREE_DEPTH; level++) {
+    const isRight = (idx & 1) as 0 | 1;
+    const siblingIdx = isRight ? idx - 1 : idx + 1;
+    const siblingVal = levelMap.get(siblingIdx) ?? zeros[level];
+
+    pathIndices.push(isRight);
+    pathElements.push(siblingVal.toString());
+
+    const nextLevel = new Map<number, bigint>();
+    const parentIndices = new Set<number>();
+    levelMap.forEach((_, k) => parentIndices.add(k >> 1));
+    parentIndices.forEach((pIdx) => {
+      const left = levelMap.get(pIdx * 2) ?? zeros[level];
+      const right = levelMap.get(pIdx * 2 + 1) ?? zeros[level];
+      nextLevel.set(pIdx, hash2(left, right));
+    });
+    levelMap = nextLevel;
+    idx = idx >> 1;
+  }
+
+  const root = levelMap.get(0) ?? zeros[ISSUER_TREE_DEPTH];
+  return {
+    leaf: fieldFromString(cleanIssuer).toString(),
+    root: root.toString(),
+    pathElements,
+    pathIndices,
   };
 }

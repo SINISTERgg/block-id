@@ -206,7 +206,8 @@ export const VerificationResultView = ({
       hashChecked: result?.hash_integrity !== undefined && result?.hash_integrity !== null,
       hashValid: result?.hash_integrity === true,
       onChainChecked: result?.on_chain_checked ?? !!onChain?.contractVerified,
-      expiresAt: result?.expires_at ?? null,
+      vc: shared,
+      expiresAt: result?.expires_at ?? (shared?.expirationDate as string | undefined) ?? null,
       issuedAt: shared?.issuanceDate ?? null,
       credentialAgeDays: typeof result?.age_in_days === "number" ? result.age_in_days : null,
     };

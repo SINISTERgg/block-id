@@ -11,7 +11,7 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   ShieldCheck, Cpu, CircleCheck, CircleX, CircleAlert, Loader2, ExternalLink,
-  Blocks, BookOpen,
+  Blocks, BookOpen, Sparkles,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
@@ -19,6 +19,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 import ZkpProofPanel from "@/components/verifier/ZkpProofPanel";
+import ZkpProofGenerator, { type ZkpProofEnvelope } from "@/components/zkp/ZkpProofGenerator";
 import { useToast } from "@/hooks/use-toast";
 import {
   getArtifactAvailability,
@@ -47,6 +48,12 @@ const ZKPStudioView = () => {
   const [artifacts, setArtifacts] = useState<Record<string, ArtifactAvailability> | null>(null);
   const [registered, setRegistered] = useState<Record<CircuitName, boolean> | null>(null);
   const [checking, setChecking] = useState(true);
+  const [activeTab, setActiveTab] = useState<"verify" | "generate" | "circuits">("verify");
+  const [inspectedProof, setInspectedProof] = useState<{
+    circuit: CircuitName;
+    publicSignals: string[];
+    proof: ZkpProofEnvelope["proof"];
+  } | null>(null);
 
   const contractConfigured = isZkpVerifierConfigured();
 
@@ -203,10 +210,13 @@ const ZKPStudioView = () => {
         </CardContent>
       </Card>
 
-      <Tabs defaultValue="verify">
+      <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as "verify" | "generate" | "circuits")}>
         <TabsList>
           <TabsTrigger value="verify" className="gap-1.5">
             <ShieldCheck className="h-3.5 w-3.5" /> Verify Proof
+          </TabsTrigger>
+          <TabsTrigger value="generate" className="gap-1.5">
+            <Sparkles className="h-3.5 w-3.5" /> Generate Proof
           </TabsTrigger>
           <TabsTrigger value="circuits" className="gap-1.5">
             <BookOpen className="h-3.5 w-3.5" /> Circuit Reference
@@ -214,7 +224,20 @@ const ZKPStudioView = () => {
         </TabsList>
 
         <TabsContent value="verify" className="space-y-4 pt-4">
-          <ZkpProofPanel />
+          <ZkpProofPanel initial={inspectedProof ?? undefined} />
+        </TabsContent>
+
+        <TabsContent value="generate" className="space-y-4 pt-4">
+          <ZkpProofGenerator
+            onInspectProof={(env) => {
+              setInspectedProof({
+                circuit: env.circuit,
+                publicSignals: env.publicSignals,
+                proof: env.proof,
+              });
+              setActiveTab("verify");
+            }}
+          />
         </TabsContent>
 
         <TabsContent value="circuits" className="space-y-4 pt-4">

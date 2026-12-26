@@ -114,13 +114,21 @@ const HolderWallet = () => {
       return Date.parse(b.issued_at) - Date.parse(a.issued_at);
     })[0];
 
+    const bestVc = best?.credential_data as Record<string, unknown> | undefined;
     return computeTrustScore({
-      signatureValid: !!profile?.did,
+      signatureValid: !!profile?.did || !!bestVc?.proof,
       anchoredOnChain: !!best?.blockchain_anchor,
+      onChainChecked: !!best?.blockchain_anchor,
       notRevoked: best ? best.status !== "revoked" : true,
       notExpired: best ? best.status !== "expired" : true,
+      dbStatus: best?.status ?? "active",
+      hashChecked: !!best?.credential_hash,
+      hashValid: !!best?.credential_hash,
       issuerReputation: 70,
       zkProofVerified: false,
+      vc: bestVc,
+      expiresAt: best?.expires_at ?? (bestVc?.expirationDate as string | undefined) ?? null,
+      issuedAt: best?.issued_at ?? (bestVc?.issuanceDate as string | undefined) ?? null,
       credentialAgeDays: best
         ? Math.max(0, (Date.now() - Date.parse(best.issued_at)) / 86_400_000)
         : undefined,

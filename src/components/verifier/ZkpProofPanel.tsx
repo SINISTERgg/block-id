@@ -14,7 +14,7 @@
  * When the contract is not configured the local check is the only verdict and
  * the panel says so explicitly instead of implying on-chain assurance.
  */
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   CheckCircle2, XCircle, Loader2, ShieldCheck, Cpu, Link2, AlertTriangle, Copy,
 } from "lucide-react";
@@ -121,13 +121,26 @@ interface ZkpProofPanelProps {
 const ZkpProofPanel = ({ initial, onVerified }: ZkpProofPanelProps) => {
   const { toast } = useToast();
   const [circuit, setCircuit] = useState<CircuitName>(initial?.circuit ?? "age-verify");
-  const [text, setText] = useState("");
+  const [text, setText] = useState(() =>
+    initial ? JSON.stringify({ publicSignals: initial.publicSignals, proof: initial.proof }, null, 2) : ""
+  );
   const [parsed, setParsed] = useState<ParsedProof | null>(initial ?? null);
   const [localVerdict, setLocalVerdict] = useState<Verdict>("unknown");
   const [localError, setLocalError] = useState<string | null>(null);
   const [onChainVerdict, setOnChainVerdict] = useState<Verdict>("unknown");
   const [onChain, setOnChain] = useState<OnChainCheckResult | null>(null);
   const [busy, setBusy] = useState<"local" | "onchain" | null>(null);
+
+  useEffect(() => {
+    if (!initial) return;
+    setCircuit(initial.circuit);
+    setParsed(initial);
+    setText(JSON.stringify({ publicSignals: initial.publicSignals, proof: initial.proof }, null, 2));
+    setLocalVerdict("unknown");
+    setOnChainVerdict("unknown");
+    setOnChain(null);
+    setLocalError(null);
+  }, [initial]);
 
   const contractConfigured = useMemo(() => isZkpVerifierConfigured(), []);
 

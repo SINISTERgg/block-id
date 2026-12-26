@@ -256,13 +256,13 @@ contract ZKPVerifier {
         pairInput[22] = vk.delta2.y[0];
         pairInput[23] = vk.delta2.y[1];
 
-        uint256 result;
+        uint256[1] memory result;
         bool ok;
         assembly ("memory-safe") {
             ok := staticcall(gas(), 8, pairInput, 768, result, 32)
         }
         require(ok, "ZKPVerifier: pairing failed");
-        return result != 0;
+        return result[0] != 0;
     }
 
     /// Base field prime p of BN254 (distinct from the scalar field r).

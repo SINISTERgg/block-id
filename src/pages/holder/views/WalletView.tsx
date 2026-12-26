@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { AMOY_EXPLORER } from "@/services/blockchain/config";
 import {
   Shield, Copy, QrCode, ExternalLink, Clock, Link2, Wallet, Key, AlertTriangle,
-  FileImage, Fingerprint, Search, RefreshCw, Fingerprint as Passkey,
+  FileImage, Fingerprint, Search, RefreshCw, Fingerprint as Passkey, Sparkles,
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Textarea } from "@/components/ui/textarea";
 import CertificateRenderer from "@/components/issuer/CertificateRenderer";
 import CredentialInspectorModal from "@/components/holder/CredentialInspectorModal";
+import ZkpProofGenerator from "@/components/zkp/ZkpProofGenerator";
 import OnChainStatusBadge from "@/components/OnChainStatusBadge";
 import { motion } from "framer-motion";
 import { MOTION } from "@/lib/motion";
@@ -105,6 +106,7 @@ const WalletView = ({
   const navigate = useNavigate();
   const [certPreview, setCertPreview] = useState<HolderCredential | null>(null);
   const [inspected, setInspected] = useState<HolderCredential | null>(null);
+  const [zkpTarget, setZkpTarget] = useState<HolderCredential | null>(null);
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>("all");
   const [expiringOnly, setExpiringOnly] = useState(false);
   const [renewalTarget, setRenewalTarget] = useState<HolderCredential | null>(null);
@@ -489,144 +491,125 @@ const WalletView = ({
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: index * 0.05, duration: 0.2 }}
-                    className={`group px-6 py-5 flex flex-col lg:flex-row lg:items-center gap-4 ${cred.status === "active" ? "hover:bg-muted/30" : ""}`}
+                    className={`group px-6 py-5 flex flex-col gap-3 ${cred.status === "active" ? "hover:bg-muted/30" : ""}`}
                   >
-                    <div className="flex items-center gap-4 flex-1 min-w-0">
-                      <span className="font-mono text-[10px] tabular-nums text-muted-foreground/50 shrink-0">
-                        {String(index + 1).padStart(3, "0")}
-                      </span>
-                      <div className={`w-10 h-10 flex items-center justify-center shrink-0 ${
-                        cred.status === "active"
-                          ? "bg-holder text-holder-foreground"
-                          : cred.status === "revoked"
-                            ? "bg-destructive/20 text-destructive"
-                            : "bg-muted text-muted-foreground"
-                      }`}>
-                        <Shield className="h-5 w-5" />
-                      </div>
-                      <div className="min-w-0">
-                        <h4 className="font-semibold text-foreground truncate">
-                          {cred.credential_schemas?.name || "Credential"}
-                        </h4>
-                        <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-                          {cred.credential_schemas?.credential_type}
-                        </p>
-                        <div className="flex items-center gap-1.5 mt-1">
-                          <span className="font-mono text-[11px] text-muted-foreground truncate" title={cred.id}>
-                            ID: {cred.id}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => onCopy(cred.id)}
-                            className="p-0.5 text-muted-foreground hover:text-foreground transition-colors shrink-0"
-                            title="Copy Credential ID"
-                            aria-label="Copy Credential ID"
-                          >
-                            <Copy className="h-3 w-3" />
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="hidden md:flex items-center gap-x-5 gap-y-1 text-xs text-muted-foreground shrink-0 flex-wrap">
-                      <span className="flex items-center gap-1.5">
-                        <Clock className="h-3.5 w-3.5" />
-                        Issued {new Date(cred.issued_at).toLocaleDateString()}
-                      </span>
-                      {(cred.credential_data as any)?.expirationDate && (
-                        <span className="flex items-center gap-1.5">
-                          <Clock className="h-3.5 w-3.5" />
-                          Exp {new Date((cred.credential_data as any).expirationDate).toLocaleDateString()}
+                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                      <div className="flex items-start sm:items-center gap-4 flex-1 min-w-0">
+                        <span className="font-mono text-[10px] tabular-nums text-muted-foreground/50 shrink-0 pt-1 sm:pt-0">
+                          {String(index + 1).padStart(3, "0")}
                         </span>
-                      )}
-                    </div>
-
-                    <div className="flex items-center gap-3 shrink-0">
-                      {cred.status === "active" && (
-                        <div className="hidden lg:flex items-center gap-2 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity">
-                          <Button variant="ghost" size="sm" className="h-7 gap-1.5" onClick={() => onShowQR(getVerificationUrl(cred.credential_hash), "Credential QR")}>
-                            <QrCode className="h-3.5 w-3.5" /><span className="font-mono text-[9px] uppercase tracking-[0.12em]">QR</span>
-                          </Button>
-                          <Button variant="ghost" size="sm" className="h-7 gap-1.5" onClick={() => onCopy(createPresentation(cred))}>
-                            <Shield className="h-3.5 w-3.5" /><span className="font-mono text-[9px] uppercase tracking-[0.12em]">Copy</span>
-                          </Button>
-                          <Button variant="ghost" size="sm" className="h-7 gap-1.5" onClick={() => {
-                            const subject = (cred.credential_data as any)?.credentialSubject;
-                            onShareCred(cred.id, cred.credential_schemas?.name || "Credential", subject ? Object.keys(subject) : []);
-                          }}>
-                            <ExternalLink className="h-3.5 w-3.5" /><span className="font-mono text-[9px] uppercase tracking-[0.12em]">Share</span>
-                          </Button>
-                          <Button variant="ghost" size="sm" className="h-7 gap-1.5" onClick={() => setCertPreview(cred)}>
-                            <FileImage className="h-3.5 w-3.5" /><span className="font-mono text-[9px] uppercase tracking-[0.12em]">Cert</span>
-                          </Button>
-                          <Button variant="ghost" size="sm" className="h-7 gap-1.5" onClick={() => setInspected(cred)}>
-                            <Search className="h-3.5 w-3.5" /><span className="font-mono text-[9px] uppercase tracking-[0.12em]">Inspect</span>
-                          </Button>
+                        <div className={`w-10 h-10 flex items-center justify-center shrink-0 ${
+                          cred.status === "active"
+                            ? "bg-holder text-holder-foreground"
+                            : cred.status === "revoked"
+                              ? "bg-destructive/20 text-destructive"
+                              : "bg-muted text-muted-foreground"
+                        }`}>
+                          <Shield className="h-5 w-5" />
                         </div>
-                      )}
+                        <div className="min-w-0 flex-1">
+                          <h4 className="font-semibold text-foreground truncate">
+                            {cred.credential_schemas?.name || "Credential"}
+                          </h4>
+                          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground truncate">
+                            {cred.credential_schemas?.credential_type}
+                          </p>
+                          <div className="flex items-center gap-1.5 mt-1 min-w-0">
+                            <span className="font-mono text-[11px] text-muted-foreground truncate" title={cred.id}>
+                              ID: {cred.id}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => onCopy(cred.id)}
+                              className="p-0.5 text-muted-foreground hover:text-foreground transition-colors shrink-0"
+                              title="Copy Credential ID"
+                              aria-label="Copy Credential ID"
+                            >
+                              <Copy className="h-3 w-3" />
+                            </button>
+                          </div>
+                        </div>
+                      </div>
 
-                      <span className={`font-mono text-[9px] font-semibold uppercase tracking-[0.18em] px-2 py-1 border shrink-0 ${
-                        cred.status === "active"
-                          ? "border-success/40 text-success"
-                          : cred.status === "expired"
-                            ? "border-border text-muted-foreground"
-                            : "border-destructive/40 text-destructive"
-                      }`}>
-                        {cred.status}
-                      </span>
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 shrink-0">
+                        <div className="flex items-center gap-x-4 gap-y-1 text-xs text-muted-foreground flex-wrap">
+                          <span className="flex items-center gap-1.5">
+                            <Clock className="h-3.5 w-3.5" />
+                            Issued {new Date(cred.issued_at).toLocaleDateString()}
+                          </span>
+                          {(cred.credential_data as any)?.expirationDate && (
+                            <span className="flex items-center gap-1.5">
+                              <Clock className="h-3.5 w-3.5" />
+                              Exp {new Date((cred.credential_data as any).expirationDate).toLocaleDateString()}
+                            </span>
+                          )}
+                        </div>
+
+                        <span className={`font-mono text-[9px] font-semibold uppercase tracking-[0.18em] px-2 py-1 border shrink-0 ${
+                          cred.status === "active"
+                            ? "border-success/40 text-success"
+                            : cred.status === "expired"
+                              ? "border-border text-muted-foreground"
+                              : "border-destructive/40 text-destructive"
+                        }`}>
+                          {cred.status}
+                        </span>
+
+                        {cred.blockchain_anchor && (() => {
+                          const bc = (cred.credential_data as any)?.blockchain;
+                          const txHash = bc?.txHash as string | undefined;
+                          return (
+                            <div className="flex items-center gap-2 flex-wrap shrink-0">
+                              <p className="font-mono flex items-center gap-1.5 text-xs">
+                                <Link2 className="h-3.5 w-3.5 text-holder" />
+                                {(() => {
+                                  if (!txHash) return <span className="text-muted-foreground">{cred.blockchain_anchor}</span>;
+                                  const isMainnet = bc?.chainId && Number(bc.chainId) === 1;
+                                  const isLegacyPolygon = bc?.network === "polygon" || (bc?.chainId && [137, 80002].includes(Number(bc.chainId)));
+                                  const explorerBase = isMainnet
+                                    ? "https://etherscan.io"
+                                    : isLegacyPolygon
+                                      ? (Number(bc.chainId) === 80002 ? "https://amoy.polygonscan.com" : "https://polygonscan.com")
+                                      : AMOY_EXPLORER;
+                                  return (
+                                    <a href={`${explorerBase}/tx/${txHash}`} target="_blank" rel="noopener noreferrer" className="text-holder hover:underline">
+                                      {txHash.substring(0, 18)}…
+                                    </a>
+                                  );
+                                })()}
+                              </p>
+                              <OnChainStatusBadge credentialId={cred.id} credentialData={cred.credential_data} blockchainAnchor={cred.blockchain_anchor} />
+                            </div>
+                          );
+                        })()}
+                      </div>
                     </div>
 
-                    {/* Mobile action row */}
                     {cred.status === "active" && (
-                      <div className="flex lg:hidden items-center gap-2">
-                        <Button variant="outline" size="sm" className="h-8 gap-1.5 flex-1" onClick={() => onShowQR(getVerificationUrl(cred.credential_hash), "Credential QR")}>
-                          <QrCode className="h-4 w-4" /> QR
+                      <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border/50">
+                        <Button variant="outline" size="sm" className="h-7 gap-1.5" onClick={() => onShowQR(getVerificationUrl(cred.credential_hash), "Credential QR")}>
+                          <QrCode className="h-3.5 w-3.5" /><span className="font-mono text-[9px] uppercase tracking-[0.12em]">QR</span>
                         </Button>
-                        <Button variant="outline" size="sm" className="h-8 gap-1.5 flex-1" onClick={() => onCopy(createPresentation(cred))}>
-                          <Shield className="h-4 w-4" /> Copy
+                        <Button variant="outline" size="sm" className="h-7 gap-1.5" onClick={() => onCopy(createPresentation(cred))}>
+                          <Shield className="h-3.5 w-3.5" /><span className="font-mono text-[9px] uppercase tracking-[0.12em]">Copy</span>
                         </Button>
-                        <Button variant="outline" size="sm" className="h-8 gap-1.5 flex-1" onClick={() => {
+                        <Button variant="outline" size="sm" className="h-7 gap-1.5" onClick={() => {
                           const subject = (cred.credential_data as any)?.credentialSubject;
                           onShareCred(cred.id, cred.credential_schemas?.name || "Credential", subject ? Object.keys(subject) : []);
                         }}>
-                          <ExternalLink className="h-4 w-4" /> Share
+                          <ExternalLink className="h-3.5 w-3.5" /><span className="font-mono text-[9px] uppercase tracking-[0.12em]">Share</span>
                         </Button>
-                        <Button variant="outline" size="sm" className="h-8 gap-1.5 flex-1" onClick={() => setCertPreview(cred)}>
-                          <FileImage className="h-4 w-4" /> Cert
+                        <Button variant="outline" size="sm" className="h-7 gap-1.5" onClick={() => setCertPreview(cred)}>
+                          <FileImage className="h-3.5 w-3.5" /><span className="font-mono text-[9px] uppercase tracking-[0.12em]">Cert</span>
                         </Button>
-                        <Button variant="outline" size="sm" className="h-8 gap-1.5 flex-1" onClick={() => setInspected(cred)}>
-                          <Search className="h-4 w-4" /> Inspect
+                        <Button variant="outline" size="sm" className="h-7 gap-1.5" onClick={() => setInspected(cred)}>
+                          <Search className="h-3.5 w-3.5" /><span className="font-mono text-[9px] uppercase tracking-[0.12em]">Inspect</span>
+                        </Button>
+                        <Button variant="outline" size="sm" className="h-7 gap-1.5" onClick={() => setZkpTarget(cred)}>
+                          <Sparkles className="h-3.5 w-3.5" /><span className="font-mono text-[9px] uppercase tracking-[0.12em]">ZKP</span>
                         </Button>
                       </div>
                     )}
-
-                    {cred.blockchain_anchor && (() => {
-                      const bc = (cred.credential_data as any)?.blockchain;
-                      const txHash = bc?.txHash as string | undefined;
-                      return (
-                        <div className="flex items-center gap-2 flex-wrap lg:ml-4 shrink-0">
-                          <p className="font-mono flex items-center gap-1.5 text-xs">
-                            <Link2 className="h-3.5 w-3.5 text-holder" />
-                            {(() => {
-                              if (!txHash) return <span className="text-muted-foreground">{cred.blockchain_anchor}</span>;
-                              const isMainnet = bc?.chainId && Number(bc.chainId) === 1;
-                              const isLegacyPolygon = bc?.network === "polygon" || (bc?.chainId && [137, 80002].includes(Number(bc.chainId)));
-                              const explorerBase = isMainnet
-                                ? "https://etherscan.io"
-                                : isLegacyPolygon
-                                  ? (Number(bc.chainId) === 80002 ? "https://amoy.polygonscan.com" : "https://polygonscan.com")
-                                  : AMOY_EXPLORER;
-                              return (
-                                <a href={`${explorerBase}/tx/${txHash}`} target="_blank" rel="noopener noreferrer" className="text-holder hover:underline">
-                                  {txHash.substring(0, 18)}…
-                                </a>
-                              );
-                            })()}
-                          </p>
-                          <OnChainStatusBadge credentialId={cred.id} credentialData={cred.credential_data} blockchainAnchor={cred.blockchain_anchor} />
-                        </div>
-                      );
-                    })()}
                   </motion.div>
                 ))}
               </div>
@@ -669,6 +652,31 @@ const WalletView = ({
         credential={inspected}
         onCopy={onCopy}
       />
+
+      {/* ZKP Proof Generator */}
+      <Dialog open={!!zkpTarget} onOpenChange={(open) => !open && setZkpTarget(null)}>
+        <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="font-display text-xl flex items-center gap-2">
+              <Sparkles className="h-5 w-5 text-holder" />
+              Generate Zero-Knowledge Proof
+            </DialogTitle>
+            <DialogDescription>
+              Prove claims from {zkpTarget?.credential_schemas?.name || "this credential"} without revealing private data.
+            </DialogDescription>
+          </DialogHeader>
+          {zkpTarget && (
+            <ZkpProofGenerator
+              compact
+              credential={{
+                id: zkpTarget.id,
+                credential_hash: zkpTarget.credential_hash,
+                credential_data: zkpTarget.credential_data as Record<string, unknown>,
+              }}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
 
       {/* Renewal Request */}
       <Dialog open={!!renewalTarget} onOpenChange={(open) => !open && setRenewalTarget(null)}>

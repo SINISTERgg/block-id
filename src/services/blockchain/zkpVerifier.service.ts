@@ -15,7 +15,7 @@
  * fingerprint from the Hi/Lo field pair and assert it is live in
  * CredentialRegistry before running the pairing check.
  */
-import { Contract, Interface, keccak256, toUtf8Bytes, zeroPadValue } from "ethers";
+import { Contract, Interface, getAddress, keccak256, toUtf8Bytes, zeroPadValue } from "ethers";
 import { getBrowserSigner, getReadProvider } from "./provider";
 import { CREDENTIAL_REGISTRY_ADDRESS } from "./config";
 import {
@@ -72,7 +72,7 @@ function verifierAddress(explicit?: string): string {
   if (!isZkpVerifierConfigured(addr)) {
     throw new Error("ZKPVerifier contract not configured — set VITE_ZKP_VERIFIER_ADDRESS");
   }
-  return addr!;
+  return getAddress(addr!.trim().toLowerCase());
 }
 
 // ── Pure helpers (unit-testable, no network) ─────────────────────────────────
@@ -97,7 +97,18 @@ export function packOnChainProof(
   }
   const calldata: ZKPCalldata =
     "pi_a" in (proof as Groth16ProofJson)
-      ? toVerifierCalldata(proof as Groth16ProofJson)
+      ? (() => {
+          const p = proof as Groth16ProofJson;
+          return {
+            a: [p.pi_a[0], p.pi_a[1]],
+            // snarkjs pi_b is [[x_re, x_im], [y_re, y_im]]; EIP-197 expects [im, re]
+            b: [
+              [p.pi_b[0][1], p.pi_b[0][0]],
+              [p.pi_b[1][1], p.pi_b[1][0]],
+            ],
+            c: [p.pi_c[0], p.pi_c[1]],
+          };
+        })()
       : (proof as ZKPCalldata);
   return {
     circuitId: CIRCUIT_ID_BYTES[circuit],

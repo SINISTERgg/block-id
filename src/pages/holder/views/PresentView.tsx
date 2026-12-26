@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import {
   QrCode, ExternalLink, Inbox, CheckCircle2, XCircle, Loader2, Clock,
-  FileCheck, ShieldCheck, Lock, Smartphone, Eye, AlertCircle, RefreshCw
+  FileCheck, ShieldCheck, Lock, Smartphone, Eye, AlertCircle, RefreshCw, Sparkles
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -15,6 +15,7 @@ import ActiveShareLinks from "@/components/ActiveShareLinks";
 import PrivacyCenter from "@/components/PrivacyCenter";
 import OID4VCIReceiveDialog from "@/components/OID4VCIReceiveDialog";
 import VPExportPanel from "@/components/VPExportPanel";
+import ZkpProofGenerator, { type ZkpProofEnvelope } from "@/components/zkp/ZkpProofGenerator";
 import { useToast } from "@/hooks/use-toast";
 import {
   fetchPendingRequests,
@@ -63,6 +64,8 @@ const PresentView = ({
   const [selectedCredId, setSelectedCredId] = useState<string | null>(null);
   const [storageConsent, setStorageConsent] = useState(false);
   const [vpPanelOpen, setVpPanelOpen] = useState(false);
+  const [zkpPanelOpen, setZkpPanelOpen] = useState(false);
+  const [attachedZkp, setAttachedZkp] = useState<ZkpProofEnvelope | null>(null);
 
   const loadRequests = useCallback(async () => {
     if (!holderDid) return;
@@ -99,6 +102,8 @@ const PresentView = ({
     setSelectedCredId(null);
     setStorageConsent(false);
     setVpPanelOpen(false);
+    setZkpPanelOpen(false);
+    setAttachedZkp(null);
     setPickerOpen(true);
   };
 
@@ -119,7 +124,17 @@ const PresentView = ({
         proof: (credData as any)?.proof || null,
         // Forwarded so the verifier's inbox can show the proof commitment
         // alongside the payload when the credential actually carries a ZKP.
-        zkp: (credData as any)?.zkp || null,
+        zkp: attachedZkp
+          ? {
+              circuit: attachedZkp.circuit,
+              proof: attachedZkp.proof,
+              publicSignals: attachedZkp.publicSignals,
+              nullifier: attachedZkp.nullifier,
+              commitment: attachedZkp.vcCommitment,
+              scope: attachedZkp.scope,
+              proof_valid: true,
+            }
+          : (credData as any)?.zkp || null,
         blockchain: (credData as any)?.blockchain || null,
         schemaName: selectedCred.credential_schemas?.name || "Credential",
         schemaType: selectedCred.credential_schemas?.credential_type || "",
@@ -301,7 +316,7 @@ const PresentView = ({
                 {(matchingCredentials.length > 0 ? matchingCredentials : activeCredentials).map((cred) => (
                   <button
                     key={cred.id}
-                    onClick={() => { setSelectedCredId(cred.id); setVpPanelOpen(false); }}
+                    onClick={() => { setSelectedCredId(cred.id); setVpPanelOpen(false); setZkpPanelOpen(false); setAttachedZkp(null); }}
                     className={`w-full text-left p-3 rounded-lg border transition-all ${
                       selectedCredId === cred.id
                         ? "border-primary bg-primary/5 ring-1 ring-primary/30"
@@ -346,6 +361,37 @@ const PresentView = ({
                 </CollapsibleTrigger>
                 <CollapsibleContent className="mt-2 border border-border/60 rounded-lg p-3 bg-muted/10">
                   <VPExportPanel vpInput={vpInput} />
+                </CollapsibleContent>
+              </Collapsible>
+            )}
+
+            {/* ZKP Prover — attach a Groth16 proof to the presentation */}
+            {selectedCred && (
+              <Collapsible open={zkpPanelOpen} onOpenChange={setZkpPanelOpen}>
+                <CollapsibleTrigger asChild>
+                  <Button
+                    variant={attachedZkp ? "secondary" : "outline"}
+                    size="sm"
+                    className="w-full gap-2 text-xs font-medium"
+                  >
+                    <Sparkles className="h-3.5 w-3.5 shrink-0 text-primary" />
+                    <span className="truncate">
+                      {attachedZkp
+                        ? `ZKP Attached (${attachedZkp.circuit})`
+                        : `${zkpPanelOpen ? "Hide" : "Attach"} Zero-Knowledge Proof (Groth16)`}
+                    </span>
+                  </Button>
+                </CollapsibleTrigger>
+                <CollapsibleContent className="mt-2 border border-border/60 rounded-lg p-3 bg-muted/10">
+                  <ZkpProofGenerator
+                    compact
+                    credential={{
+                      id: selectedCred.id,
+                      credential_hash: selectedCred.credential_hash,
+                      credential_data: selectedCred.credential_data as Record<string, unknown>,
+                    }}
+                    onProofGenerated={(env) => setAttachedZkp(env)}
+                  />
                 </CollapsibleContent>
               </Collapsible>
             )}
