@@ -460,6 +460,11 @@ const HistoryView = ({ verifierId, refreshSignal }: HistoryViewProps) => {
                             </p>
                           </div>
                           <div className="flex items-center gap-3 text-xs text-muted-foreground flex-wrap">
+                            {r.credential_id && (
+                              <span className="inline-flex items-center gap-1 font-mono" title={r.credential_id}>
+                                ID: {r.credential_id.substring(0, 12)}…
+                              </span>
+                            )}
                             {r.holder_did && (
                               <span className="inline-flex items-center gap-1 font-mono">
                                 <User className="h-3 w-3" />

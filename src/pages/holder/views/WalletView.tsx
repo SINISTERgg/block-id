@@ -511,6 +511,20 @@ const WalletView = ({
                         <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
                           {cred.credential_schemas?.credential_type}
                         </p>
+                        <div className="flex items-center gap-1.5 mt-1">
+                          <span className="font-mono text-[11px] text-muted-foreground truncate" title={cred.id}>
+                            ID: {cred.id}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => onCopy(cred.id)}
+                            className="p-0.5 text-muted-foreground hover:text-foreground transition-colors shrink-0"
+                            title="Copy Credential ID"
+                            aria-label="Copy Credential ID"
+                          >
+                            <Copy className="h-3 w-3" />
+                          </button>
+                        </div>
                       </div>
                     </div>
 

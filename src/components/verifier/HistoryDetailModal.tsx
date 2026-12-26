@@ -94,6 +94,7 @@ function resultFromRecord(record: VerificationRecord): Record<string, unknown> {
   const isAnchored = !!(blockchain || blockchainAnchor);
 
   return {
+    credential_id: record.credential_id ?? null,
     // A row still in the inbox has no verdict — never present it as valid.
     valid:
       !isAwaitingVerification(record) &&

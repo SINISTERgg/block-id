@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { CheckCircle2, XCircle, Link2, PenTool, Copy, Check, ChevronDown, ChevronUp, Ban } from "lucide-react";
+import { CheckCircle2, XCircle, Link2, PenTool, Copy, Check, ChevronDown, ChevronUp, Ban, FileDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import CredentialAIAssistant from "@/components/CredentialAIAssistant";
@@ -20,6 +20,7 @@ import { analyzeHolderRecords } from "@/lib/verifier/intelligence";
 import type { IntelligenceRecord } from "@/lib/verifier/intelligence";
 import type { TimelineStep } from "@/components/verifier/VerificationTimeline";
 import type { CircuitName } from "@/lib/zkp";
+import { generateVerificationReportPdf } from "@/lib/generateVerificationReportPdf";
 
 interface VerificationResultViewProps {
   result: Record<string, any>;
@@ -92,6 +93,7 @@ export const VerificationResultView = ({
 }: VerificationResultViewProps) => {
   const { toast } = useToast();
   const [copied, setCopied] = useState(false);
+  const [copiedCredId, setCopiedCredId] = useState(false);
   const [showRaw, setShowRaw] = useState(false);
 
   const copyJson = () => {
@@ -110,6 +112,12 @@ export const VerificationResultView = ({
   const onChain = result?.on_chain_verification || result?.blockchain_info;
 
   // ── Intelligence derived from this presentation ──
+  const credentialId: string | null =
+    result?.credential_id ??
+    result?.credential?.id ??
+    result?.shared_credential_data?.id ??
+    result?.shared_credential_data?.credential_id ??
+    null;
   const holderDid: string | null = result?.holder_did ?? result?.holderDid ?? null;
   const credentialHash: string | null = result?.credential_hash ?? result?.hash ?? null;
   const biometricProofHash: string | null =
@@ -341,6 +349,49 @@ export const VerificationResultView = ({
 
   const holderBlocked = holderDid ? blockedHolders.includes(holderDid) : false;
 
+  const copyCredentialId = () => {
+    if (!credentialId) return;
+    navigator.clipboard.writeText(credentialId);
+    setCopiedCredId(true);
+    toast({ title: "Credential ID copied", description: credentialId });
+    setTimeout(() => setCopiedCredId(false), 2000);
+  };
+
+  const exportPdf = () => {
+    if (!result) return;
+    const fileName = generateVerificationReportPdf({
+      valid,
+      credentialId,
+      schemaType,
+      holderDid,
+      issuer,
+      credentialHash,
+      expiresAt: result.expires_at ?? null,
+      verifiedAt: result.verified_at ?? new Date().toISOString(),
+      hashIntegrity: result.hash_integrity ?? null,
+      notRevoked: result.not_revoked ?? null,
+      notExpired: result.not_expired ?? null,
+      blockchainAnchor: result.blockchain_anchor ?? null,
+      blockchainVerified: !!(onChain?.txVerified || onChain?.contractAnchored || result.blockchain_verified),
+      blockNumber: onChain?.blockNumber ?? onChain?.contractBlockAnchored ?? null,
+      signatureSigned: result.signature?.signed ?? null,
+      signatureType: result.signature?.type ?? null,
+      signatureSigner: result.signature?.signer ?? null,
+      zkpCircuit,
+      zkpProofValid,
+      zkpOnChainValid,
+      zkpNullifier,
+      trustScore: trustResult.score,
+      trustTier: trustResult.tier,
+      riskLevel: displayAnalysis.risk_level ?? null,
+      confidence: trustResult.confidence,
+      summary: displayAnalysis.summary ?? null,
+      findings: displayAnalysis.findings ?? [],
+      disclosedClaims: disclosed,
+    });
+    toast({ title: "PDF Report Exported", description: fileName });
+  };
+
   if (!result) return null;
 
   return (
@@ -360,13 +411,40 @@ export const VerificationResultView = ({
             {valid ? "Valid Credential" : "Invalid Credential"}
           </span>
         </div>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1.5">
           <ResultBadge valid={valid} />
+          <Button variant="outline" size="sm" className="h-8 gap-1.5 text-xs" onClick={exportPdf} title="Export verification report as PDF">
+            <FileDown className="h-3.5 w-3.5" />
+            Export PDF
+          </Button>
           <Button variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={copyJson} title="Copy report JSON">
             {copied ? <Check className="h-4 w-4 text-emerald-500" /> : <Copy className="h-4 w-4" />}
           </Button>
         </div>
       </div>
+
+      {credentialId && (
+        <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-muted/30 px-3 py-2">
+          <div className="min-w-0">
+            <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground block">
+              Credential ID
+            </span>
+            <p className="font-mono text-xs text-foreground truncate" title={credentialId}>
+              {credentialId}
+            </p>
+          </div>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-7 w-7 p-0 shrink-0"
+            onClick={copyCredentialId}
+            title="Copy Credential ID"
+            aria-label="Copy Credential ID"
+          >
+            {copiedCredId ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
+          </Button>
+        </div>
+      )}
 
       <div className="grid grid-cols-3 gap-3">
         <TriTile

@@ -63,6 +63,7 @@ contract SoulboundCredential {
     // ─── Events ──────────────────────────────────────────────────────────────
 
     event Minted(uint256 indexed tokenId, address indexed holder, bytes32 indexed credentialHash, uint64 issuedAt);
+    event Locked(uint256 indexed tokenId);
     event Revoked(uint256 indexed tokenId, address indexed issuer);
     event Burned(uint256 indexed tokenId, address indexed burnedBy);
     event IssuerUpdated(address indexed issuer, bool allowed);
@@ -136,6 +137,7 @@ contract SoulboundCredential {
         tokenByCredentialHash[credentialHash] = tokenId;
 
         emit Transfer(address(0), to, tokenId);
+        emit Locked(tokenId);
         emit Minted(tokenId, to, credentialHash, uint64(block.timestamp));
     }
 

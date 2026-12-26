@@ -217,7 +217,11 @@ const VerifyView = ({ verifierId, onRecordsRefresh }: VerifyViewProps) => {
       if ((result as any).error) {
         toast({ title: "Verification failed", description: (result as any).error, variant: "destructive" });
       } else {
-        setVerificationResult(result);
+        const resolvedId =
+          (result as any).credential_id ??
+          (result as any).credential?.id ??
+          (typeof bodyWithRequest.credential_id === "string" ? bodyWithRequest.credential_id : null);
+        setVerificationResult(resolvedId ? { ...result, credential_id: resolvedId } : result);
         setStep("result");
         toast({ title: (result as any).valid ? "Credential Valid" : "Credential Invalid" });
       }
@@ -428,7 +432,7 @@ const VerifyView = ({ verifierId, onRecordsRefresh }: VerifyViewProps) => {
                       </div>
                       <div className="flex items-center gap-1">
                         <Button variant="ghost" size="sm" className="h-8 gap-1 text-xs" onClick={downloadReport}>
-                          <Download className="h-3.5 w-3.5" /> Report
+                          <Download className="h-3.5 w-3.5" /> JSON
                         </Button>
                         <Button variant="ghost" size="sm" className="h-8 gap-1 text-xs" onClick={() => { navigator.clipboard.writeText(JSON.stringify(verificationResult, null, 2)); toast({ title: "Copied" }); }}>
                           <Copy className="h-3.5 w-3.5" /> Copy JSON

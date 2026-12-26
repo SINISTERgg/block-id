@@ -339,6 +339,11 @@ const ReceivedPresentationsView = ({
                         )}
 
                         <div className="flex items-center gap-3 text-xs text-muted-foreground flex-wrap">
+                          {r.credential_id && (
+                            <span className="inline-flex items-center gap-1 font-mono" title={r.credential_id}>
+                              ID: {r.credential_id.substring(0, 12)}…
+                            </span>
+                          )}
                           {r.holder_did && (
                             <span className="inline-flex items-center gap-1 font-mono" title={r.holder_did}>
                               <User className="h-3 w-3" />
@@ -486,7 +491,12 @@ const ReceivedPresentationsView = ({
           <div className="flex-1 overflow-y-auto pr-1">
             {report && (
               <VerificationResultView
-                result={report.result}
+                result={{
+                  ...report.result,
+                  credential_id:
+                    (report.result as Record<string, unknown>)?.credential_id ??
+                    report.record.credential_id,
+                }}
                 history={records}
                 policy={activePolicy}
                 blockedHolders={blocklist.map((b) => b.holder_did)}

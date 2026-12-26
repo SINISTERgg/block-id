@@ -188,7 +188,7 @@ All application routes are defined in [`src/App.tsx`](file:///c:/Users/M%20S/Des
 | `/holder` | `HolderWallet.tsx` | `holder` | Holder wallet: credential gallery, SBT badges, security controls |
 | `/holder/*` | `HolderWallet.tsx` | `holder` | Subviews: Present (`/holder/present`), ZKP Prover, WebAuthn settings |
 | `/verifier` | `VerifierDashboard.tsx`| `verifier` | Verifier dashboard overview, live feed, trust distribution, circuit usage, issuer leaderboard |
-| `/verifier/*` | `VerifierDashboard.tsx`| `verifier` | Subviews: Verify (`/verifier/verify`), History (`/verifier/history`), Analytics (`/verifier/analytics`), ZKP Studio (`/verifier/zkp`), SBT Inspector (`/verifier/sbt`), Policies (`/verifier/policies`), Threat Intel (`/verifier/threat`), Compliance (`/verifier/compliance`) |
+| `/verifier/*` | `VerifierDashboard.tsx`| `verifier` | Subviews: Verify (`/verifier/verify`), Inbox (`/verifier/presentations`), History (`/verifier/history`), Analytics (`/verifier/analytics`), ZKP Studio (`/verifier/zkp`), SBT Inspector (`/verifier/sbt`), Policies (`/verifier/policies`), Threat Intel (`/verifier/threat`), Compliance (`/verifier/compliance`) |
 | `/explorer` | `BlockchainExplorer.tsx`| Protected (`org_admin`, `issuer`, `holder`) | Live EVM on-chain anchor query and transaction explorer |
 | `/audit` | `AuditLog.tsx` | Protected (`org_admin`, `issuer`, `verifier`, `auditor`) | Searchable, tamper-evident audit event log stream |
 | `/admin` | `AdminDashboard.tsx` | `org_admin` | Organization management, user approval lifecycle, trusted issuers |
@@ -666,10 +666,10 @@ UserOperations are constructed and formatted for standard ERC-4337 bundlers (Pim
 Implemented via `contracts/SoulboundCredential.sol` and [`src/services/blockchain/sbt.service.ts`](file:///c:/Users/M%20S/Desktop/block-id/src/services/blockchain/sbt.service.ts):
 
 1. **Minting**: When an issuer issues a degree or credential, they can simultaneously mint an EIP-5192 Soulbound Token directly to the holder's Ethereum address.
-2. **Locking**: The smart contract locks the token permanently, preventing transfers, sales, or theft.
+2. **Locking**: The smart contract locks the token permanently and emits the EIP-5192 `Locked(tokenId)` event upon minting, preventing transfers, sales, or theft.
 3. **On-Chain Metadata**: Includes token URI pointing to the decentralized IPFS metadata schema.
 4. **Revocation Sync**: If an institution revokes the credential, the SBT token reflects the revoked state on-chain, automatically invalidating Web3 dApp integrations relying on the token.
-5. **Holder Gallery**: The holder wallet displays all earned SBT badges with cryptographic verification status and Etherscan links.
+5. **Holder Gallery & Export**: The holder wallet displays all earned SBT badges with dynamic SVG artwork (`SbtBadgeSvg.tsx`), cryptographic verification status, Etherscan links, and one-click SVG/JSON metadata export (`BadgesView.tsx`).
 
 ---
 
@@ -875,6 +875,7 @@ This matters because most verifications arrive without a ZKP, without biometrics
 
 | Route | View | Purpose |
 |---|---|---|
+| `/verifier/presentations` | `ReceivedPresentationsView.tsx` | Inbox for incoming holder presentations awaiting verification or review |
 | `/verifier/policies` | `PolicyView.tsx` | Policy builder with **live preview against real history** — shows what a candidate policy would have done to existing verifications before activation, and which rules caused each rejection. Also JSON import/export. |
 | `/verifier/threat` | `ThreatIntelView.tsx` | Aggregate anomaly report, impossible-travel table, holder watchlist, blocklist management |
 | `/verifier/compliance` | `ComplianceView.tsx` | Compliance report generator (Markdown / JSON) with an explicit limitations list |
@@ -1058,7 +1059,7 @@ The platform engineering is structured across two primary review phases, bridgin
 | **Phase 6** | **Advanced AI & Anomaly Engine** | 5 real-time statistical anomaly detectors, 8-factor Trust Radar, Gemini assistant | ✅ Complete |
 | **Phase 7** | **Visual Credentials & SBTs** | EIP-5192 Soulbound Tokens deployed on Sepolia, SVG certificate renderer, dark PDF | ✅ Complete |
 | **Phase 8** | **Biometric Verification Pipeline** | WebAuthn passkeys, interactive liveness detection, on-chain commitment anchor | ✅ Complete |
-| **Phase 9** | **Verifier Intelligence & Policy Engine** | Declarative policy engine with live preview, 9-view verifier portal, threat intelligence centre, compliance report generator, ZKP/SBT inspectors, QR intake, local VP schema validation | ✅ Complete |
+| **Phase 9** | **Verifier Intelligence & Policy Engine** | Declarative policy engine with live preview, 10-view verifier portal, threat intelligence centre, compliance report generator, ZKP/SBT inspectors, QR intake, local VP schema validation | ✅ Complete |
 
 ---
 

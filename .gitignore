@@ -35,6 +35,7 @@ supabase/.env
 supabase/.env.local
 supabase/.env.development
 supabase/.env.production
+supabase/backups
 
 # ── Hardhat / contract artifacts ──────────────────────────────────────────────
 artifacts

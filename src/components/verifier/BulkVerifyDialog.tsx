@@ -258,7 +258,14 @@ const BulkVerifyDialog = ({ open, onOpenChange, onRecordsRefresh }: BulkVerifyDi
                     ) : (
                       <XCircle className="h-5 w-5 text-destructive shrink-0" />
                     )}
-                    <span className="text-sm font-medium text-foreground flex-1 min-w-0 truncate">{r.label}</span>
+                    <div className="flex-1 min-w-0">
+                      <span className="text-sm font-medium text-foreground block truncate">{r.label}</span>
+                      {(r.data?.credential_id || (r.data?.credential as any)?.id) && (
+                        <span className="font-mono text-[11px] text-muted-foreground block truncate">
+                          ID: {String(r.data?.credential_id || (r.data?.credential as any)?.id)}
+                        </span>
+                      )}
+                    </div>
                     {r.status === "error" ? (
                       <span className="text-xs text-amber-600 font-medium shrink-0">Failed</span>
                     ) : (

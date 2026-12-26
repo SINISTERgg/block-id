@@ -13,6 +13,7 @@ import {
   Copy,
   CheckCircle2,
   Link2,
+  Download,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -30,6 +31,7 @@ import {
   getSbtAddress,
   toStoredHashFormat,
   resolveHolderAddress,
+  buildSbtMetadata,
   type SbtStatus,
 } from "@/services/blockchain/sbt.service";
 import { fetchHolderBadges, subscribeToHolderCredentials, type HolderBadge } from "@/services/api/holder.service";
@@ -332,6 +334,49 @@ const BadgesView = ({ walletAddress }: BadgesViewProps) => {
     navigator.clipboard.writeText(hash).catch(() => {});
     setCopiedHash(hash);
     setTimeout(() => setCopiedHash(null), 2000);
+  };
+
+  const triggerDownload = (href: string, filename: string) => {
+    const a = document.createElement("a");
+    a.href = href;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  };
+
+  const downloadBadgeSvg = (badge: BadgeRow) => {
+    const dataUri = buildBadgeSvgDataUri(badge.credentialType, badge.schemaName, badge.tokenId);
+    const idPart = badge.tokenId !== null ? `token-${badge.tokenId}` : badge.credentialHash.slice(0, 10);
+    triggerDownload(dataUri, `blockid-sbt-${idPart}.svg`);
+  };
+
+  const downloadBadgeJson = (badge: BadgeRow) => {
+    const image = buildBadgeSvgDataUri(badge.credentialType, badge.schemaName, badge.tokenId);
+    const metadata = {
+      ...buildSbtMetadata({
+        name: badge.schemaName ?? (badge.tokenId !== null ? `BlockID Credential #${badge.tokenId}` : "BlockID Credential"),
+        credentialType: badge.credentialType ?? undefined,
+        issuedAt: badge.issuedAt ? new Date(badge.issuedAt * 1000).toISOString() : undefined,
+        explorerUrl:
+          SBT_CONTRACT && badge.tokenId !== null
+            ? `${SEPOLIA_EXPLORER}/nft/${SBT_CONTRACT}/${badge.tokenId}`
+            : undefined,
+      }),
+      tokenId: badge.tokenId,
+      contract: SBT_CONTRACT,
+      network: SEPOLIA_NETWORK.chainName,
+      chainId: SEPOLIA_NETWORK.chainId,
+      credentialHash: badge.credentialHash,
+      txHash: badge.txHash,
+      revoked: badge.revoked,
+      image,
+    };
+    const blob = new Blob([JSON.stringify(metadata, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const idPart = badge.tokenId !== null ? `token-${badge.tokenId}` : badge.credentialHash.slice(0, 10);
+    triggerDownload(url, `blockid-sbt-${idPart}.json`);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   const stats = useMemo(
@@ -881,6 +926,27 @@ const BadgesView = ({ walletAddress }: BadgesViewProps) => {
                   Testnet NFTs often render as an empty tile until MetaMask&apos;s indexer picks them up —
                   the badge itself is already on chain.
                 </p>
+              </div>
+
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="flex-1 gap-1.5"
+                  onClick={() => downloadBadgeSvg(exportBadge)}
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  Download SVG
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="flex-1 gap-1.5"
+                  onClick={() => downloadBadgeJson(exportBadge)}
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  Export JSON
+                </Button>
               </div>
 
               <div className="flex gap-2">

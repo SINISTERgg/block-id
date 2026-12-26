@@ -193,6 +193,7 @@ const CredentialInspectorModal = ({ open, onOpenChange, credential, onCopy }: Cr
           <TabsContent value="metadata" className="mt-4 overflow-y-auto pr-1">
             <dl className="divide-y divide-border border border-border">
               {[
+                { label: "Credential ID", value: credential.id, mono: true },
                 { label: "Schema name", value: credential.credential_schemas?.name || "—" },
                 { label: "Schema ID", value: schemaId, mono: true },
                 { label: "Schema version", value: data.credentialSchema?.version ?? "—" },

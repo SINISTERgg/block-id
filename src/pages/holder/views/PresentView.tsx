@@ -316,6 +316,9 @@ const PresentView = ({
                         <p className="text-xs text-muted-foreground mt-0.5">
                           {cred.credential_schemas?.credential_type} · Issued {new Date(cred.issued_at).toLocaleDateString()}
                         </p>
+                        <p className="font-mono text-[11px] text-muted-foreground mt-0.5 truncate" title={cred.id}>
+                          ID: {cred.id}
+                        </p>
                       </div>
                       {selectedCredId === cred.id && (
                         <CheckCircle2 className="h-4 w-4 text-primary shrink-0" />

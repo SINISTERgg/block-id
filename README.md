@@ -15,7 +15,7 @@
     <a href="https://eips.ethereum.org/EIPS/eip-4337"><img src="https://img.shields.io/badge/ERC--4337-Account_Abstraction-yellow?style=for-the-badge" alt="ERC-4337" /></a>
     <a href="https://eips.ethereum.org/EIPS/eip-5192"><img src="https://img.shields.io/badge/EIP--5192-Soulbound_Tokens-teal?style=for-the-badge" alt="EIP-5192" /></a>
     <a href="https://supabase.com/"><img src="https://img.shields.io/badge/Supabase-BaaS-3ECF8E?style=for-the-badge&logo=supabase" alt="Supabase" /></a>
-    <a href="https://vitest.dev/"><img src="https://img.shields.io/badge/Vitest-442_Passed_(445_Total)-6E9F18?style=for-the-badge&logo=vitest" alt="Vitest" /></a>
+    <a href="https://vitest.dev/"><img src="https://img.shields.io/badge/Vitest-604_Passed_(607_Total)-6E9F18?style=for-the-badge&logo=vitest" alt="Vitest" /></a>
   </p>
 
 > _An enterprise-grade Web3 Self-Sovereign Identity platform anchored on Ethereum Sepolia and Polygon. Issue, hold, verify, and selectively disclose tamper-proof W3C Verifiable Credentials with client-side Zero-Knowledge Proofs (Groth16 zk-SNARKs), EIP-5192 Soulbound Tokens, ERC-4337 Account Abstraction, and a multi-detector AI anomaly engine._
@@ -175,6 +175,7 @@ Incoming Verification Event
 | --- | --- |
 | `/verifier` | Dashboard — trend, results, trust distribution, circuit usage, issuer leaderboard |
 | `/verifier/verify` | Run a verification; QR intake, schema validation, active policy, blocklist context |
+| `/verifier/presentations` | Inbox — incoming holder presentations awaiting verification or review |
 | `/verifier/history` | Filterable audit trail; per-record full intelligence report modal |
 | `/verifier/analytics` | Funnels, response behaviour, AI confidence, detector heatmap, revocation impact |
 | `/verifier/zkp` | ZKP Studio — circuit metadata, local + on-chain proof inspector |
@@ -321,10 +322,12 @@ block-id/
 ├── src/
 │   ├── components/                 # 🧩 React UI Components
 │   │   ├── issuer/                 #    CertificateRenderer, SchemaBuilder, IssueForm
+│   │   ├── holder/                 #    SbtBadgeSvg (dynamic SVG badge generator)
 │   │   ├── wallet/                 #    BiometricLockModal, SBTBadgeCard
 │   │   ├── verifier/               #    TrustScoreRadar, AnomalyPanel, ZkpProofPanel,
 │   │   │                           #    IssuerProfile, HistoryDetailModal, IntelligenceOverview
 │   │   ├── admin/                  #    AuditTable, OrgApprovalList
+│   │   ├── SafeQRCode.tsx          #    Graceful QR renderer with payload size guard
 │   │   └── ProtectedRoute.tsx      #    Role-Based Route Guard
 │   ├── hooks/                      # 🪝 Custom Hooks (useAuth, useWeb3Wallet, useZKP)
 │   ├── lib/                        # 🛠️ Core Libraries & Engines
@@ -343,9 +346,9 @@ block-id/
 │   ├── pages/                      # 📄 Route Pages
 │   │   ├── issuer/                 #    IssuerDashboard (Dashboard, Issue, Schemas)
 │   │   ├── holder/                 #    HolderWallet (Wallet, Badges, Present, Security)
-│   │   ├── verifier/               #    VerifierDashboard + 9 views
-│   │   │   └── views/              #    Verify, History, Analytics, ZKP Studio, SBT,
-│   │   │                           #    Policies, Threat Intel, Compliance
+│   │   ├── verifier/               #    VerifierDashboard + 10 views
+│   │   │   └── views/              #    Verify, Presentations Inbox, History, Analytics, ZKP Studio,
+│   │   │                           #    SBT, Policies, Threat Intel, Compliance
 │   │   ├── admin/                  #    AdminDashboard & OrgManagement
 │   │   ├── Landing.tsx             #    Public Landing Page
 │   │   ├── Auth.tsx                #    Authentication & Role Selection
@@ -378,10 +381,10 @@ block-id/
 │   └── migrations/                 # 🗄️ PostgreSQL Database Schemas, RLS & Triggers
 │       └── 20260926000001_verifier_intelligence.sql
 │                                       #    Verifier policies, holder blocklist & intel columns
-├── implementation plans phase2/    # 📄 Academic Publications, Benchmarks & Review Artifacts
-│   ├── BLOCKID_IEEE_MASTER_ARTIFACTS.md # Comprehensive IEEE research paper & benchmark data
-│   ├── BLOCKID_Figures_Viewer.html      # Interactive publication figures & charts viewer
-│   └── evaluation-viewer.html           # Empirical dataset & evaluation dashboard
+├── implementation and upgrades/    # 📄 Presentation Deck, Diagrams & Academic Reports
+│   ├── BLOCKID_PRESENTATION_DECK.html # Interactive project presentation deck
+│   ├── research_paper_diagrams.md     # System architecture & sequence diagrams
+│   └── VTU_PROJECT_DIARY_BLOCKID.html # Project development diary & milestones
 ├── hardhat.config.js               # ⚙️ Hardhat Multi-Network Configuration
 ├── vitest.config.ts                # 🧪 Vitest Test Runner Configuration
 ├── vite.config.ts                  # ⚡ Vite Configuration & Plugins
@@ -476,7 +479,7 @@ block-id/
 | `npm run dev` | Launch local Vite development server with HMR |
 | `npm run build` | Compile and bundle production application |
 | `npm run preview` | Preview production build locally |
-| `npm test` | Run complete Vitest unit & integration test suite (19 suites, 445 tests) |
+| `npm test` | Run complete Vitest unit & integration test suite (26 suites, 607 tests) |
 | `npm run test:watch` | Run Vitest in interactive watch mode |
 | `npm run lint` | Run ESLint syntax and style analysis |
 | `npm run compile` | Compile all Solidity smart contracts using Hardhat |
@@ -495,28 +498,35 @@ block-id/
 
 BLOCKID maintains extensive unit, integration, and smart contract test coverage.
 
-### 📊 Test Suite Summary: **445 Tests Across 19 Vitest Suites** (442 passing, 3 skipped, 0 failing)
+### 📊 Test Suite Summary: **607 Tests Across 26 Vitest Suites** (604 passing, 3 skipped, 0 failing)
 
 ```
 ✓ src/lib/zkp.test.ts                                (79 tests)  Circom witness parsing, Groth16 proving, nullifier hashing
-✓ src/lib/siwe.test.ts                              (52 tests)  EIP-4361 message parsing, nonce validation, replay protection
-✓ src/lib/ml/trustScore.test.ts                     (39 tests)  8-factor Trust Radar calculation & weighting
-✓ src/services/ai/credential-ai.service.test.ts     (39 tests)  AI risk analysis, anomaly scoring, heuristic fallbacks
-✓ src/lib/ml/anomaly.test.ts                        (30 tests)  5-detector statistical anomaly engine
-✓ src/lib/crypto.test.ts                            (27 tests)  Canonical JSON RFC-8785 normalization, SHA-256 calculation
-✓ src/lib/ipfs.test.ts                              (24 tests)  Pinata IPFS upload, CID validation, gateway resolution
+✓ src/services/blockchain/sbt.service.test.ts        (70 tests)  EIP-5192 Soulbound Token mint, lock, and revocation views
+✓ src/lib/siwe.test.ts                               (52 tests)  EIP-4361 message parsing, nonce validation, replay protection
+✓ src/lib/ml/trustScore.test.ts                      (46 tests)  8-factor Trust Radar calculation & weighting
+✓ src/services/ai/credential-ai.service.test.ts      (41 tests)  AI risk analysis, anomaly scoring, heuristic fallbacks
+✓ src/lib/crypto.test.ts                             (31 tests)  Canonical JSON RFC-8785 normalization, SHA-256 calculation
+✓ src/lib/ml/anomaly.test.ts                         (30 tests)  5-detector statistical anomaly engine
+✓ src/lib/ipfs.test.ts                               (24 tests)  Pinata IPFS upload, CID validation, gateway resolution
 ✓ src/services/blockchain/biometricAnchor.service.test.ts (21 tests) On-chain biometric commitment anchoring
-✓ src/services/blockchain/sbt.service.test.ts       (20 tests)  EIP-5192 Soulbound Token mint & on-chain lock views
-✓ src/lib/permissions.test.ts                       (20 tests)  5 RBAC user roles, permissions matrix, access policies
-✓ src/lib/biometrics/liveness.test.ts               (18 tests)  Biometric liveness assurance & challenge response
-✓ src/lib/accountAbstraction.test.ts                (13 tests)  ERC-4337 smart accounts, session keys, UserOp packing
-✓ src/lib/fileValidation.test.ts                    (13 tests)  File upload validation, MIME checks, payload guards
-✓ src/lib/generateCertificatePdf.test.ts            (12 tests)  PDF vector rendering, badges & layout geometry
-✓ src/services/auth/siwe.service.test.ts            (11 tests)  Sign-In With Ethereum (EIP-4361) flow & session exchange
-✓ src/services/biometrics/biometric.service.test.ts (10 tests) WebAuthn registration & biometric challenge checks
-✓ src/components/ProtectedRoute.test.tsx            (9 tests)   Authentication guards, role approvals, route redirects
-✓ src/components/layout/PortalLayout.test.tsx       (5 tests)   Navigation bar, active portal tab, responsive sidebar
-↓ src/lib/zkp.integration.test.ts                   (3 tests)   End-to-end circuit execution — skipped, needs compiled .wasm/.zkey
+✓ src/lib/permissions.test.ts                        (20 tests)  5 RBAC user roles, permissions matrix, access policies
+✓ src/lib/schemaValidation.test.ts                   (19 tests)  JSON-LD schema & subject attribute validation
+✓ src/lib/biometrics/liveness.test.ts                (18 tests)  Biometric liveness assurance & challenge response
+✓ src/lib/expiry.test.ts                             (18 tests)  Credential expiration & share token time-decay
+✓ src/lib/ml/aiBudget.test.ts                        (15 tests)  Per-user & per-surface AI query budget guards
+✓ src/lib/oid4vci.test.ts                            (15 tests)  OpenID4VCI credential offer & proof-of-possession
+✓ src/components/holder/SbtBadgeSvg.test.ts          (14 tests)  Dynamic SVG Soulbound badge geometry & sanitization
+✓ src/lib/accountAbstraction.test.ts                 (13 tests)  ERC-4337 smart accounts, session keys, UserOp packing
+✓ src/lib/fileValidation.test.ts                     (13 tests)  File upload validation, MIME checks, payload guards
+✓ src/lib/generateCertificatePdf.test.ts             (12 tests)  PDF vector rendering, badges & layout geometry
+✓ src/services/auth/siwe.service.test.ts             (11 tests)  Sign-In With Ethereum (EIP-4361) flow & session exchange
+✓ src/services/biometrics/biometric.service.test.ts  (10 tests)  WebAuthn registration & biometric challenge checks
+✓ src/components/ProtectedRoute.test.tsx             (9 tests)   Authentication guards, role approvals, route redirects
+✓ src/lib/securityRateLimit.test.ts                  (9 tests)   In-memory token-bucket rate limiter & IP throttling
+✓ src/pages/issuer/views/IssueView.test.tsx          (9 tests)   IssueView expiration presets & form submission
+✓ src/components/layout/PortalLayout.test.tsx        (5 tests)   Navigation bar, active portal tab, responsive sidebar
+↓ src/lib/zkp.integration.test.ts                    (3 tests)   End-to-end circuit execution — skipped, needs compiled .wasm/.zkey
 ```
 
 The Solidity suite runs separately via Hardhat:
