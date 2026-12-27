@@ -31,6 +31,7 @@ import {
 } from "@/lib/zkp";
 
 const VERIFIER_ADDRESS_ENV = import.meta.env.VITE_ZKP_VERIFIER_ADDRESS as `0x${string}` | undefined;
+const DEFAULT_SEPOLIA_ZKP_VERIFIER = "0x88C64C702462b7f13717F7aEfcA89AAE18A35243";
 const ZERO_ADDRESS = "0x0000000000000000000000000000000000000000";
 
 export const ZKP_VERIFIER_ABI = [
@@ -63,12 +64,12 @@ export const CIRCUIT_ID_BYTES: Record<CircuitName, string> = {
 export function isZkpVerifierConfigured(address?: string | null): boolean {
   const addr = arguments.length > 0
     ? address
-    : (import.meta.env.VITE_ZKP_VERIFIER_ADDRESS as string | undefined);
+    : ((import.meta.env.VITE_ZKP_VERIFIER_ADDRESS as string | undefined) || DEFAULT_SEPOLIA_ZKP_VERIFIER);
   return !!addr && addr !== ZERO_ADDRESS;
 }
 
 function verifierAddress(explicit?: string): string {
-  const addr = explicit ?? VERIFIER_ADDRESS_ENV;
+  const addr = explicit ?? (VERIFIER_ADDRESS_ENV || DEFAULT_SEPOLIA_ZKP_VERIFIER);
   if (!isZkpVerifierConfigured(addr)) {
     throw new Error("ZKPVerifier contract not configured — set VITE_ZKP_VERIFIER_ADDRESS");
   }
